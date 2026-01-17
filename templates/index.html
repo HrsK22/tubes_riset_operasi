@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Two Phase Simplex Method</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        :root {
+            --bg1: #0b1220;
+            --bg2: #0b1b36;
+            --card: #0f172a;
+            --border: rgba(148, 163, 184, .16);
+            --text: #e5e7eb;
+            --muted: #a8b3c5;
+
+            --brand: #38bdf8;
+            --brand2: #a78bfa;
+            --good: #22c55e;
+
+            --shadow: 0 18px 45px rgba(0, 0, 0, .35);
+            --radius: 18px;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, "Inter", Arial, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(900px 420px at 15% 10%, rgba(56, 189, 248, .14), transparent 60%),
+                radial-gradient(800px 360px at 85% 15%, rgba(167, 139, 250, .12), transparent 60%),
+                radial-gradient(800px 360px at 40% 90%, rgba(34, 197, 94, .10), transparent 60%),
+                linear-gradient(180deg, var(--bg2), var(--bg1));
+        }
+
+        /* ===== TOPBAR ===== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            backdrop-filter: blur(10px);
+            background: rgba(11, 18, 32, .75);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 900;
+            letter-spacing: .2px;
+        }
+
+        .brand-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(56, 189, 248, .14);
+            border: 1px solid rgba(56, 189, 248, .24);
+            color: var(--brand);
+            box-shadow: 0 10px 22px rgba(0, 0, 0, .28);
+        }
+
+        .top-actions .btn {
+            border-radius: 14px;
+            padding: .55rem .85rem;
+        }
+
+        .btn-soft {
+            background: rgba(15, 23, 42, .55);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-soft:hover {
+            background: rgba(15, 23, 42, .70);
+            color: var(--text);
+        }
+
+        /* ===== APP LAYOUT ===== */
+        .app {
+            min-height: calc(100vh - 64px);
+        }
+
+        .shell {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.25rem 1rem 2rem 1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 1rem;
+            align-items: start;
+        }
+
+        /* ===== SIDEBAR (DESKTOP) ===== */
+        .side {
+            position: sticky;
+            top: 78px;
+        }
+
+        .side-card {
+            background: linear-gradient(180deg, rgba(15, 23, 42, .92), rgba(11, 18, 32, .88));
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .side-head {
+            padding: 1rem 1rem .85rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .side-title {
+            margin: 0;
+            font-weight: 900;
+            font-size: 1rem;
+        }
+
+        .side-sub {
+            margin: .2rem 0 0 0;
+            font-size: .9rem;
+            color: var(--muted);
+        }
+
+        .navx {
+            padding: .65rem;
+            display: grid;
+            gap: .4rem;
+        }
+
+        .navx a {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            padding: .7rem .85rem;
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--muted);
+            border: 1px solid transparent;
+            transition: all .15s ease;
+        }
+
+        .navx a:hover {
+            color: var(--text);
+            background: rgba(148, 163, 184, .07);
+            border-color: rgba(148, 163, 184, .12);
+        }
+
+        .navx a.active {
+            color: var(--text);
+            background: rgba(56, 189, 248, .12);
+            border-color: rgba(56, 189, 248, .22);
+        }
+
+        .navx i {
+            width: 22px;
+            text-align: center;
+            color: rgba(229, 231, 235, .9);
+            opacity: .95;
+        }
+
+        /* ===== CONTENT WRAP ===== */
+        .content {
+            background: linear-gradient(180deg, rgba(15, 23, 42, .60), rgba(11, 18, 32, .40));
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .content-head {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .crumb {
+            display: flex;
+            align-items: center;
+            gap: .55rem;
+            color: var(--muted);
+            font-size: .95rem;
+            margin: 0;
+        }
+
+        .content-body {
+            padding: 1.25rem;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            border-top: 1px solid var(--border);
+            background: rgba(11, 18, 32, .65);
+            backdrop-filter: blur(10px);
+            color: var(--muted);
+        }
+
+        .foot-wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.1rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: .6rem;
+            font-size: .95rem;
+        }
+
+        /* ===== OFFCANVAS (MOBILE MENU) ===== */
+        .offcanvas {
+            background: linear-gradient(180deg, rgba(15, 23, 42, .96), rgba(11, 18, 32, .96));
+            color: var(--text);
+            border-left: 1px solid var(--border);
+        }
+
+        .offcanvas .navx a {
+            border-radius: 14px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 992px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .side {
+                display: none;
+            }
+
+            /* desktop sidebar hidden on small */
+            .content-head {
+                padding: .95rem 1rem;
+            }
+
+            .content-body {
+                padding: 1rem;
+            }
+
+            .shell {
+                padding-top: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ===== TOPBAR ===== -->
+    <header class="topbar">
+        <div class="container-fluid" style="max-width:1200px;">
+            <div class="d-flex align-items-center justify-content-between py-2 px-2 px-sm-0">
+
+                <a class="brand" href="/">
+                    <span class="brand-badge"><i class="bi bi-diagram-3"></i></span>
+                    <span>
+                        Two Phase Simplex
+                        <div style="font-size:.85rem; font-weight:600; color: var(--muted); margin-top:-2px;">
+                            Optimasi Produksi Kue
+                        </div>
+                    </span>
+                </a>
+
+                <div class="d-flex align-items-center gap-2 top-actions">
+                    <!-- mobile menu button -->
+                    <button class="btn btn-soft d-lg-none" type="button" data-bs-toggle="offcanvas"
+                        data-bs-target="#menuMobile">
+                        <i class="bi bi-list"></i>
+                        <span class="ms-1">Menu</span>
+                    </button>
+
+                    <!-- quick action -->
+                    <a class="btn btn-primary d-none d-sm-inline-flex" href="/two-phase" style="border-radius:14px;">
+                        <i class="bi bi-calculator me-2"></i>
+                        Mulai
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== MOBILE OFFCANVAS MENU ===== -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="menuMobile">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title fw-bold">Navigasi</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div class="navx">
+                <a class="{% if request.path == '/' %}active{% endif %}" href="/">
+                    <i class="bi bi-house"></i> Home
+                </a>
+                <a class="{% if 'two-phase' in request.path %}active{% endif %}" href="/two-phase">
+                    <i class="bi bi-calculator"></i> Two Phase
+                </a>
+                <a class="{% if 'about' in request.path %}active{% endif %}" href="/about">
+                    <i class="bi bi-info-circle"></i> About
+                </a>
+            </div>
+
+            <div class="mt-3 p-3"
+                style="border:1px solid var(--border); border-radius: var(--radius); background: rgba(148,163,184,.06);">
+                <div class="fw-bold">Tips</div>
+                <div style="color: var(--muted); font-size:.95rem;">
+                    Gunakan menu <b>Two Phase</b> untuk input fungsi tujuan & kendala, lalu lihat tabel iterasinya.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== APP ===== -->
+    <div class="app">
+        <div class="shell">
+            <div class="grid">
+
+                <!-- ===== SIDEBAR (DESKTOP) ===== -->
+                <aside class="side">
+                    <div class="side-card">
+                        <div class="side-head">
+                            <p class="side-title">Menu Utama</p>
+                            <p class="side-sub">Akses cepat fitur aplikasi</p>
+                        </div>
+
+                        <nav class="navx">
+                            <a class="{% if request.path == '/' %}active{% endif %}" href="/">
+                                <i class="bi bi-house"></i>
+                                <span>Home</span>
+                            </a>
+                            <a class="{% if 'two-phase' in request.path %}active{% endif %}" href="/two-phase">
+                                <i class="bi bi-calculator"></i>
+                                <span>Two Phase</span>
+                            </a>
+                            <a class="{% if 'about' in request.path %}active{% endif %}" href="/about">
+                                <i class="bi bi-info-circle"></i>
+                                <span>About</span>
+                            </a>
+                        </nav>
+
+                        <div class="p-3" style="border-top:1px solid var(--border);">
+                            <div class="d-flex align-items-start gap-2">
+                                <div class="brand-badge" style="width:40px;height:40px;border-radius:14px;">
+                                    <i class="bi bi-lightning-charge"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold">Ringkas Alur</div>
+                                    <div style="color: var(--muted); font-size:.93rem;">
+                                        Input → Fase 1 (feasible) → Fase 2 (optimal) → Hasil
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </aside>
+
+                <!-- ===== CONTENT ===== -->
+                <section class="content">
+                    <div class="content-head">
+                        <p class="crumb">
+                            <i class="bi bi-dot"></i>
+                            {% if request.path == '/' %}
+                            Home
+                            {% elif 'two-phase' in request.path %}
+                            Two Phase
+                            {% elif 'about' in request.path %}
+                            About
+                            {% else %}
+                            Halaman
+                            {% endif %}
+                        </p>
+
+                        <div class="d-none d-md-flex gap-2">
+                            <a class="btn btn-soft" href="/about">
+                                <i class="bi bi-question-circle me-2"></i> Panduan
+                            </a>
+                            <a class="btn btn-primary" href="/two-phase" style="border-radius:14px;">
+                                <i class="bi bi-play-fill me-2"></i> Mulai Hitung
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="content-body">
+                        {% block content %}{% endblock %}
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        <div class="foot-wrap">
+            <div>
+                <div class="fw-semibold" style="color: var(--text);">© 2025 Universitas Muhammadiyah Cirebon</div>
+                <div>Program Studi Teknik Informatika</div>
+            </div>
+            <div style="color: var(--muted);">
+                <i class="bi bi-shield-check me-1"></i>
+                Two Phase Simplex • Riset Operasi
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>

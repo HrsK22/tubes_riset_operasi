@@ -1,0 +1,415 @@
+{% extends "index.html" %}
+{% block content %}
+
+<style>
+    /* ================= THEME (NEW) ================= */
+    :root {
+        --bg1: #0b1220;
+        --bg2: #0b1b36;
+        --card: #0f172a;
+        --card2: #0b1220;
+        --border: rgba(148, 163, 184, .16);
+        --text: #e5e7eb;
+        --muted: #a8b3c5;
+
+        --brand: #22c55e;
+        /* hijau */
+        --brand2: #38bdf8;
+        /* cyan */
+        --accent: #a78bfa;
+        /* ungu */
+        --warning: #f59e0b;
+
+        --shadow: 0 20px 50px rgba(0, 0, 0, .35);
+    }
+
+    /* background section */
+    .about-hero {
+        position: relative;
+        padding: 3rem 0 1.25rem 0;
+        background:
+            radial-gradient(800px 350px at 20% 10%, rgba(56, 189, 248, .18), transparent 60%),
+            radial-gradient(700px 320px at 80% 20%, rgba(167, 139, 250, .16), transparent 60%),
+            radial-gradient(700px 320px at 40% 90%, rgba(34, 197, 94, .14), transparent 60%),
+            linear-gradient(180deg, var(--bg2), var(--bg1));
+        border-bottom: 1px solid var(--border);
+        overflow: hidden;
+    }
+
+    /* subtle grid overlay */
+    .about-hero:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(rgba(148, 163, 184, .07) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(148, 163, 184, .07) 1px, transparent 1px);
+        background-size: 42px 42px;
+        mask-image: radial-gradient(ellipse at 50% 0%, #000 55%, transparent 80%);
+        pointer-events: none;
+    }
+
+    /* container */
+    .about-wrap {
+        max-width: 960px;
+        margin: auto;
+    }
+
+    /* title */
+    .about-title {
+        font-weight: 900;
+        letter-spacing: 0.2px;
+        color: var(--text);
+        line-height: 1.15;
+    }
+
+    .about-subtitle {
+        color: var(--muted);
+    }
+
+    /* badge */
+    .about-badges {
+        display: flex;
+        justify-content: center;
+        gap: .6rem;
+        flex-wrap: wrap;
+        margin-top: .9rem;
+    }
+
+    .badge-soft {
+        border: 1px solid var(--border);
+        color: var(--text);
+        background: rgba(15, 23, 42, .55);
+        padding: .45rem .75rem;
+        border-radius: 999px;
+        font-size: .85rem;
+        display: flex;
+        align-items: center;
+        gap: .45rem;
+        backdrop-filter: blur(10px);
+    }
+
+    /* ================= ANIMATION (KEEP) ================= */
+    .fade-up {
+        opacity: 0;
+        transform: translateY(30px);
+        animation: fadeUp 0.9s ease forwards;
+    }
+
+    .fade-delay-1 {
+        animation-delay: 0.15s;
+    }
+
+    .fade-delay-2 {
+        animation-delay: 0.30s;
+    }
+
+    .fade-delay-3 {
+        animation-delay: 0.45s;
+    }
+
+    @keyframes fadeUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .scroll-fade {
+        opacity: 0;
+        transform: translateY(28px);
+        transition: all 0.85s ease;
+    }
+
+    .scroll-fade.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* ================= CARDS (NEW) ================= */
+    .about-card {
+        background:
+            linear-gradient(180deg, rgba(15, 23, 42, .92), rgba(11, 18, 32, .88));
+        border-radius: 22px;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        padding: 1.85rem 1.85rem;
+        margin: 1.35rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* glow border line */
+    .about-card:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 22px;
+        padding: 1px;
+        background: linear-gradient(135deg,
+                rgba(56, 189, 248, .45),
+                rgba(167, 139, 250, .25),
+                rgba(34, 197, 94, .35));
+        -webkit-mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+        opacity: .55;
+    }
+
+    /* top highlight */
+    .about-card:after {
+        content: "";
+        position: absolute;
+        top: -120px;
+        right: -120px;
+        width: 260px;
+        height: 260px;
+        background: radial-gradient(circle, rgba(56, 189, 248, .20), transparent 60%);
+        filter: blur(0px);
+        pointer-events: none;
+    }
+
+    /* icon box */
+    .about-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+        background: rgba(56, 189, 248, .12);
+        border: 1px solid rgba(56, 189, 248, .25);
+        color: var(--brand2);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, .25);
+    }
+
+    /* variant icons per section (optional but safe) */
+    .icon-green {
+        background: rgba(34, 197, 94, .12);
+        border-color: rgba(34, 197, 94, .25);
+        color: var(--brand);
+    }
+
+    .icon-purple {
+        background: rgba(167, 139, 250, .12);
+        border-color: rgba(167, 139, 250, .25);
+        color: var(--accent);
+    }
+
+    .icon-amber {
+        background: rgba(245, 158, 11, .12);
+        border-color: rgba(245, 158, 11, .28);
+        color: var(--warning);
+    }
+
+    /* typography */
+    .about-card h5 {
+        color: var(--text);
+    }
+
+    .about-card .text-muted {
+        color: var(--muted) !important;
+    }
+
+    .about-card b {
+        color: #ffffff;
+    }
+
+    /* list */
+    .about-list {
+        margin: .65rem 0 0 0;
+        padding-left: 1.1rem;
+    }
+
+    .about-list li {
+        margin-bottom: 0.65rem;
+        color: var(--muted);
+    }
+
+    .about-list li b {
+        color: var(--text);
+    }
+
+    /* divider */
+    .soft-divider {
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(148, 163, 184, .18), transparent);
+        margin: 1rem 0;
+    }
+
+    /* small responsive tweaks */
+    @media (max-width: 576px) {
+        .about-card {
+            padding: 1.4rem;
+        }
+
+        .about-hero {
+            padding: 2.3rem 0 1rem 0;
+        }
+    }
+</style>
+
+<!-- HERO -->
+<div class="about-hero">
+    <div class="about-wrap">
+        <div class="text-center fade-up fade-delay-1">
+            <h1 class="about-title mb-3">Tentang Aplikasi</h1>
+            <p class="about-subtitle mb-0">
+                Sistem optimasi <b>perencanaan produksi kue</b> menggunakan metode
+                <b>Two Phase Simplex</b>
+            </p>
+
+            <div class="about-badges fade-up fade-delay-2">
+                <span class="badge-soft"><i class="bi bi-lightning-charge"></i> Iterasi Two Phase</span>
+                <span class="badge-soft"><i class="bi bi-graph-up-arrow"></i> Solusi Optimal</span>
+                <span class="badge-soft"><i class="bi bi-shield-check"></i> Validasi Kendala</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="about-wrap mt-4">
+
+    <!-- DESKRIPSI -->
+    <div class="about-card scroll-fade">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="about-icon">
+                <i class="bi bi-info-circle"></i>
+            </div>
+            <div>
+                <h5 class="fw-bold mb-0">Deskripsi Aplikasi</h5>
+                <div class="small" style="color: rgba(168,179,197,.85);">
+                    Fokus pada optimasi produksi UMKM kue
+                </div>
+            </div>
+        </div>
+
+        <div class="soft-divider"></div>
+
+        <p class="text-muted">
+            Aplikasi ini dikembangkan sebagai alat bantu untuk menyelesaikan
+            permasalahan <b>optimasi produksi</b> pada UMKM makanan/kue,
+            khususnya ketika terdapat keterbatasan sumber daya seperti bahan baku
+            dan kapasitas produksi.
+        </p>
+
+        <p class="text-muted mb-0">
+            Pengguna dapat memasukkan data <b>fungsi tujuan</b> (min biaya atau max laba),
+            serta <b>kendala produksi</b> (≤, ≥, dan =) untuk memperoleh solusi optimal
+            beserta proses iterasi Two Phase Simplex.
+        </p>
+    </div>
+
+    <!-- METODE -->
+    <div class="about-card scroll-fade">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="about-icon icon-purple">
+                <i class="bi bi-diagram-3"></i>
+            </div>
+            <div>
+                <h5 class="fw-bold mb-0">Metode Two Phase Simplex</h5>
+                <div class="small" style="color: rgba(168,179,197,.85);">
+                    Untuk kendala campuran (≤, ≥, =)
+                </div>
+            </div>
+        </div>
+
+        <div class="soft-divider"></div>
+
+        <p class="text-muted">
+            Metode <b>Two Phase Simplex</b> digunakan untuk menyelesaikan
+            program linear dengan kendala campuran (≤, ≥, dan =),
+            terutama ketika solusi awal tidak langsung feasible.
+        </p>
+
+        <ul class="about-list text-muted">
+            <li><b>Fase 1:</b> mencari solusi dasar layak (feasible) dengan bantuan variabel artifisial.</li>
+            <li><b>Fase 2:</b> mengoptimalkan fungsi tujuan asli untuk mendapatkan solusi optimal.</li>
+        </ul>
+
+        <p class="text-muted mb-0">
+            Dengan menampilkan tabel iterasi, metode ini membantu memahami proses pemilihan
+            <i>pivot</i>, perubahan basis, dan perhitungan menuju solusi optimal.
+        </p>
+    </div>
+
+    <!-- STUDI KASUS -->
+    <div class="about-card scroll-fade">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="about-icon icon-green">
+                <i class="bi bi-cupcake"></i>
+            </div>
+            <div>
+                <h5 class="fw-bold mb-0">Studi Kasus Optimasi Produksi Kue</h5>
+                <div class="small" style="color: rgba(168,179,197,.85);">
+                    Dua varian kue + kendala nyata produksi
+                </div>
+            </div>
+        </div>
+
+        <div class="soft-divider"></div>
+
+        <p class="text-muted">
+            Studi kasus dalam aplikasi ini menggambarkan perencanaan produksi dua varian kue
+            (misalnya varian ukuran berbeda) dengan tujuan <b>meminimalkan biaya produksi</b>
+            atau <b>memaksimalkan keuntungan</b>.
+        </p>
+
+        <p class="text-muted mb-2">Kendala produksi dapat berupa:</p>
+
+        <ul class="about-list text-muted">
+            <li><b>Bahan baku tertentu harus habis dipakai</b> (kendala =).</li>
+            <li><b>Kebutuhan minimal bahan tertentu</b> untuk memenuhi pesanan (kendala ≥).</li>
+            <li><b>Kapasitas maksimal oven/tenaga kerja</b> (kendala ≤).</li>
+        </ul>
+
+        <p class="text-muted mb-0">
+            Kondisi tersebut sering membuat titik nol tidak layak, sehingga Two Phase Simplex
+            menjadi pendekatan yang tepat untuk memperoleh solusi feasible dan optimal.
+        </p>
+    </div>
+
+    <!-- TUJUAN -->
+    <div class="about-card scroll-fade">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="about-icon icon-amber">
+                <i class="bi bi-mortarboard"></i>
+            </div>
+            <div>
+                <h5 class="fw-bold mb-0">Tujuan Pengembangan</h5>
+                <div class="small" style="color: rgba(168,179,197,.85);">
+                    Mendukung pembelajaran Riset Operasi
+                </div>
+            </div>
+        </div>
+
+        <div class="soft-divider"></div>
+
+        <p class="text-muted mb-0">
+            Aplikasi ini dibuat untuk mendukung pembelajaran mata kuliah <b>Riset Operasi</b>,
+            agar mahasiswa dapat memahami penerapan program linear dan metode Two Phase Simplex
+            pada kasus nyata perencanaan produksi.
+        </p>
+    </div>
+
+</div>
+
+<!-- ================= SCROLL JS (KEEP) ================= -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const items = document.querySelectorAll(".scroll-fade");
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add("show");
+            });
+        }, { threshold: 0.15 });
+
+        items.forEach(item => observer.observe(item));
+    });
+</script>
+
+{% endblock %}

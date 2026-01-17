@@ -1,0 +1,442 @@
+{% extends "index.html" %}
+{% block content %}
+
+<style>
+  :root {
+    --bg1: #0b1220;
+    --bg2: #0b1b36;
+    --card: #0f172a;
+    --border: rgba(148, 163, 184, .20);
+    --text: #f8fafc; /* Text lebih putih terang */
+    --muted: #cbd5e1;
+    --brand: #38bdf8;
+    --accent: #a78bfa;
+    --good: #22c55e;
+    --warn: #f59e0b;
+    --bad: #ef4444;
+    --shadow: 0 18px 45px rgba(0, 0, 0, .35);
+  }
+
+  body {
+    background-color: var(--bg1);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+  }
+
+  .result-wrap {
+    max-width: 1050px;
+    margin: auto;
+    padding: 2rem 1rem;
+  }
+
+  /* cards */
+  .cardx {
+    background: linear-gradient(180deg, #1e293b, #0f172a); /* Background card lebih solid */
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: 1.5rem;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+
+  .title { font-weight: 900; color: var(--text); margin: 0; }
+  .sub { color: var(--muted); margin: .25rem 0 0 0; }
+
+  /* Summary & Metrics */
+  .hero-sum { display: grid; grid-template-columns: 1.2fr .8fr; gap: 1rem; }
+  
+  .pill {
+    display: inline-flex; gap: .45rem; align-items: center; padding: .45rem .75rem;
+    border-radius: 999px; border: 1px solid var(--border);
+    background: rgba(255, 255, 255, .05); color: var(--text); font-size: .85rem;
+  }
+
+  .metric {
+    border-radius: 22px; border: 1px solid rgba(56, 189, 248, .28);
+    background: radial-gradient(circle at top right, rgba(56,189,248,0.1), transparent), #0f172a;
+    padding: 1.25rem;
+  }
+  .metric .value { font-size: 2rem; font-weight: 900; color: #fff; }
+
+  /* KV List */
+  .kv {
+    display: flex; justify-content: space-between; gap: 12px; padding: 10px 0;
+    border-bottom: 1px dashed rgba(148, 163, 184, .22);
+  }
+  .kv .k { color: var(--muted); font-weight: 600; }
+  .kv .v { font-weight: 800; color: #fff; }
+
+  /* ============ TABEL FIX (SANGAT PENTING) ============ */
+  .table-wrap {
+    border-radius: 16px;
+    border: 1px solid rgba(148, 163, 184, .3);
+    overflow: auto;
+    background: #020617; /* Background tabel HITAM PEKAT */
+    margin-top: 1rem;
+  }
+
+  .table-result {
+    margin: 0;
+    width: 100%;
+    min-width: 800px;
+    border-collapse: collapse;
+  }
+
+  /* Header Tabel */
+  .table-result thead th {
+    background: #1e293b !important; /* Header abu gelap solid */
+    color: #94a3b8 !important; /* Text header abu terang */
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+    padding: 12px;
+    border-bottom: 2px solid #334155;
+    position: sticky; top: 0; z-index: 5;
+  }
+
+  /* Isi Tabel (Standard Cell) */
+  .table-result td {
+    text-align: center;
+    vertical-align: middle;
+    padding: 10px 8px;
+    font-size: 0.9rem;
+    color: #f8fafc !important; /* Text PUTIH TERANG */
+    background: transparent; /* Ikut background hitam */
+    border: 1px solid #1e293b !important; /* Garis tipis */
+  }
+
+  /* Baris Genap (Zebra Striping) */
+  .table-result tbody tr:nth-child(even) td {
+    background: rgba(255, 255, 255, 0.03); /* Sedikit lebih terang */
+  }
+
+  /* === HIGHLIGHTING (LEBIH JELAS) === */
+  
+  /* Kolom Kunci (Vertical) */
+  .col-key {
+    background-color: rgba(56, 189, 248, 0.15) !important; /* Biru muda transparan */
+    box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.3);
+    color: #fff !important;
+    font-weight: 600;
+  }
+
+  /* Baris Kunci (Horizontal) */
+  .row-key td {
+    background-color: rgba(167, 139, 250, 0.15) !important; /* Ungu transparan */
+    box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.3); 
+    color: #fff !important;
+    font-weight: 600;
+  }
+
+  /* Pivot Cell (Pertemuan) */
+  .pivot-cell {
+    background-color: #f59e0b !important; /* ORANGE SOLID */
+    color: #000 !important; /* Text HITAM agar kontras dengan orange */
+    font-weight: 900 !important;
+    border: 2px solid #fff !important;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+  }
+
+  /* Hover Effect */
+  .table-result tbody tr:hover td {
+    background: rgba(255,255,255,0.1);
+  }
+
+  /* Iteration Badges */
+  .iter-head {
+    display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between;
+    padding: .75rem 1rem; border-radius: 16px; background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+  }
+  .b { padding: .3rem .6rem; border-radius: 8px; font-size: .8rem; font-weight: 700; border: 1px solid transparent; }
+  .b-enter { background: rgba(56, 189, 248, .2); color: #38bdf8; border-color: rgba(56, 189, 248, .3); }
+  .b-leave { background: rgba(167, 139, 250, .2); color: #a78bfa; border-color: rgba(167, 139, 250, .3); }
+  .b-z { background: rgba(34, 197, 94, .2); color: #4ade80; border-color: rgba(34, 197, 94, .3); }
+  .b-pivot { background: rgba(245, 158, 11, .2); color: #fbbf24; border-color: rgba(245, 158, 11, .3); }
+
+  /* Accordion */
+  .accordion-item { border: none; background: transparent; margin-bottom: 10px; }
+  .accordion-button { background: #1e293b; color: #fff; font-weight: 700; border-radius: 12px !important; box-shadow: none; }
+  .accordion-button:not(.collapsed) { background: #334155; color: var(--brand); }
+  .accordion-body { background: #0f172a; padding: 1.25rem; border-radius: 0 0 12px 12px; border: 1px solid var(--border); border-top: none; }
+  
+  /* Buttons */
+  .btn-primary { background: var(--brand); color: #0f172a; border: none; }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .btn-soft { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+  .btn-soft:hover { background: rgba(255,255,255,0.15); }
+
+  /* Error Card */
+  .bad-card { border: 1px solid rgba(239, 68, 68, .40); background: radial-gradient(circle at top left, rgba(239, 68, 68, .15), transparent), #0f172a; }
+</style>
+
+<div class="result-wrap">
+
+  {% if status != "optimal" %}
+
+  <div class="cardx bad-card mb-4">
+    <div class="d-flex align-items-start gap-3">
+      <div style="width:44px;height:44px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+                  background: rgba(239,68,68,.16); border: 1px solid rgba(239,68,68,.28);">
+        <i class="bi bi-x-octagon" style="font-size:1.2rem;color: var(--bad);"></i>
+      </div>
+      <div class="flex-grow-1">
+        <h2 class="title" style="color: #fecaca;">Solusi Tidak Ditemukan</h2>
+        <p class="sub mb-0">Status solver: <b style="color: var(--text);">{{ status }}</b></p>
+      </div>
+    </div>
+
+    <div class="mt-3" style="border-top: 1px solid rgba(148,163,184,.18); padding-top: .9rem;">
+      <div class="fw-bold mb-2" style="color: var(--text);">Detail</div>
+      <ul class="mb-0" style="color: var(--muted);">
+        {% for a in alasan %}
+        <li>{{ a }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="mt-3 d-flex gap-2 flex-wrap">
+      <a href="/two-phase" class="btn btn-primary" style="border-radius:14px; font-weight:900;">
+        <i class="bi bi-arrow-left me-2"></i> Kembali ke Input
+      </a>
+      <a href="/" class="btn btn-soft">
+        <i class="bi bi-house me-2"></i> Home
+      </a>
+    </div>
+  </div>
+
+  {% else %}
+
+  <!-- HEADER -->
+  <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
+    <div>
+      <h2 class="title">Hasil Optimasi</h2>
+      <p class="sub">Solusi optimal dan ringkasan iterasi metode Two Phase Simplex.</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="/two-phase" class="btn btn-primary" style="border-radius:14px; font-weight:900;">
+        <i class="bi bi-plus-circle me-2"></i> Hitung Baru
+      </a>
+      <a href="/about" class="btn btn-soft">
+        <i class="bi bi-info-circle me-2"></i> Panduan
+      </a>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="hero-sum mb-4">
+
+    <div class="cardx">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+        <div class="fw-bold" style="color: var(--text);">
+          <i class="bi bi-check-circle me-2" style="color: var(--good);"></i>
+          Solusi Variabel Keputusan
+        </div>
+        <span class="pill">
+          <i class="bi bi-clipboard-data"></i>
+          {{ sense|upper }}
+        </span>
+      </div>
+
+      {% for item in x_list %}
+      <div class="kv">
+        <div class="k">{{ item.label }}</div>
+        <div class="v">{{ "%.6g"|format(item.value) }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="metric">
+      <div class="label">Nilai Fungsi Tujuan ({{ sense|upper }})</div>
+      <div class="value">{{ "%.6g"|format(z) }}</div>
+
+      <div class="mt-3 d-flex gap-2 flex-wrap">
+        <span class="pill"><i class="bi bi-table"></i> Iterasi tersedia</span>
+        <span class="pill"><i class="bi bi-shield-check"></i> Kendala campuran</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- STANDARD FORM -->
+  <div class="cardx mb-4">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+      <div class="fw-bold" style="color: var(--text);">
+        <i class="bi bi-code-slash me-2" style="color: var(--brand);"></i>
+        Standard Form (Ringkas)
+      </div>
+      <span class="pill"><i class="bi bi-gear"></i> Dibentuk otomatis</span>
+    </div>
+
+    <p class="sub mb-2">Dibentuk oleh solver dari tanda kendala (≤, =, ≥).</p>
+
+    <ul class="mb-0" style="color: var(--muted);">
+      {% for eq in eq_text %}
+      <li>{{ eq }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="cardx mb-4">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+      <div class="fw-bold" style="color: var(--text);">
+        <i class="bi bi-1-circle me-2" style="color: var(--accent);"></i>
+        Phase 1 — Log Iterasi
+      </div>
+      <span class="pill"><i class="bi bi-lightning-charge"></i> Cari feasible</span>
+    </div>
+
+    <div class="accordion" id="accPhase1">
+      {% for it in phase1 %}
+      <div class="accordion-item mb-3">
+        <h2 class="accordion-header" id="p1h{{ it.iter }}">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+            data-bs-target="#p1c{{ it.iter }}" aria-expanded="false" aria-controls="p1c{{ it.iter }}">
+            Iterasi {{ it.iter }}
+          </button>
+        </h2>
+
+        <div id="p1c{{ it.iter }}" class="accordion-collapse collapse" aria-labelledby="p1h{{ it.iter }}"
+          data-bs-parent="#accPhase1">
+          <div class="accordion-body">
+
+            <div class="iter-head mb-3">
+              <div class="iter-badges">
+                {% if it.enter %}<span class="b b-enter"><i class="bi bi-arrow-right-circle"></i> Kolom kunci: {{
+                  it.enter }}</span>{% endif %}
+                {% if it.leave %}<span class="b b-leave"><i class="bi bi-arrow-down-circle"></i> Baris kunci: {{
+                  it.leave }}</span>{% endif %}
+                {% if it.pivot is not none %}<span class="b b-pivot"><i class="bi bi-dot"></i> Pivot: {{
+                  "%.6g"|format(it.pivot) }}</span>{% endif %}
+              </div>
+              <span class="b b-z"><i class="bi bi-graph-up"></i> Z: {{ "%.6g"|format(it.z) }}</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="table table-bordered table-result">
+                <thead>
+                  <tr>
+                    {% for col in it.columns %}
+                    <th class="{% if it.enter and col == it.enter %}col-key{% endif %}">{{ col }}</th>
+                    {% endfor %}
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in it.rows %}
+                  {% set is_row_key = (it.leave and row['Basis'] == it.leave) %}
+                  <tr class="{% if is_row_key %}row-key{% endif %}">
+                    {% for col in it.columns %}
+                    {% set is_col_key = (it.enter and col == it.enter) %}
+                    <td
+                      class="{% if is_col_key %}col-key{% endif %} {% if is_row_key and is_col_key %}pivot-cell{% endif %}">
+                      {{ row[col] }}
+                    </td>
+                    {% endfor %}
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="mt-3" style="color: var(--muted); font-size:.92rem;">
+              <i class="bi bi-info-circle me-1"></i>
+              Biru = kolom kunci, ungu = baris kunci, kuning = pivot.
+            </div>
+
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="cardx mb-4">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+      <div class="fw-bold" style="color: var(--text);">
+        <i class="bi bi-2-circle me-2" style="color: var(--brand);"></i>
+        Phase 2 — Log Iterasi
+      </div>
+      <span class="pill"><i class="bi bi-trophy"></i> Cari optimal</span>
+    </div>
+
+    <div class="accordion" id="accPhase2">
+      {% for it in phase2 %}
+      <div class="accordion-item mb-3">
+        <h2 class="accordion-header" id="p2h{{ it.iter }}">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+            data-bs-target="#p2c{{ it.iter }}" aria-expanded="false" aria-controls="p2c{{ it.iter }}">
+            Iterasi {{ it.iter }}
+          </button>
+        </h2>
+
+        <div id="p2c{{ it.iter }}" class="accordion-collapse collapse" aria-labelledby="p2h{{ it.iter }}"
+          data-bs-parent="#accPhase2">
+          <div class="accordion-body">
+
+            <div class="iter-head mb-3">
+              <div class="iter-badges">
+                {% if it.enter %}<span class="b b-enter"><i class="bi bi-arrow-right-circle"></i> Kolom kunci: {{
+                  it.enter }}</span>{% endif %}
+                {% if it.leave %}<span class="b b-leave"><i class="bi bi-arrow-down-circle"></i> Baris kunci: {{
+                  it.leave }}</span>{% endif %}
+                {% if it.pivot is not none %}<span class="b b-pivot"><i class="bi bi-dot"></i> Pivot: {{
+                  "%.6g"|format(it.pivot) }}</span>{% endif %}
+              </div>
+              <span class="b b-z"><i class="bi bi-graph-up"></i> Z: {{ "%.6g"|format(it.z) }}</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="table table-bordered table-result">
+                <thead>
+                  <tr>
+                    {% for col in it.columns %}
+                    <th class="{% if it.enter and col == it.enter %}col-key{% endif %}">{{ col }}</th>
+                    {% endfor %}
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in it.rows %}
+                  {% set is_row_key = (it.leave and row['Basis'] == it.leave) %}
+                  <tr class="{% if is_row_key %}row-key{% endif %}">
+                    {% for col in it.columns %}
+                    {% set is_col_key = (it.enter and col == it.enter) %}
+                    <td
+                      class="{% if is_col_key %}col-key{% endif %} {% if is_row_key and is_col_key %}pivot-cell{% endif %}">
+                      {{ row[col] }}
+                    </td>
+                    {% endfor %}
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="mt-3" style="color: var(--muted); font-size:.92rem;">
+              <i class="bi bi-info-circle me-1"></i>
+              Biru = kolom kunci, ungu = baris kunci, kuning = pivot.
+            </div>
+
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- FOOT ACTION -->
+  <div class="d-flex justify-content-center gap-2 flex-wrap mt-4 mb-2">
+    <a href="/two-phase" class="btn btn-primary" style="border-radius:14px; padding:.75rem 1.1rem; font-weight:900;">
+      <i class="bi bi-arrow-repeat me-2"></i> Hitung Masalah Baru
+    </a>
+    <a href="/" class="btn btn-soft" style="padding:.75rem 1.1rem;">
+      <i class="bi bi-house me-2"></i> Kembali ke Home
+    </a>
+  </div>
+
+  {% endif %}
+</div>
+
+{% endblock %}

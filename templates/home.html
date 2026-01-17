@@ -1,0 +1,542 @@
+{% extends "index.html" %}
+{% block content %}
+
+<style>
+    /* ================= THEME (CONSISTENT) ================= */
+    :root {
+        --bg1: #0b1220;
+        --bg2: #0b1b36;
+        --card: #0f172a;
+        --border: rgba(148, 163, 184, .16);
+        --text: #e5e7eb;
+        --muted: #a8b3c5;
+
+        --brand: #22c55e;
+        --brand2: #38bdf8;
+        --accent: #a78bfa;
+
+        --shadow: 0 18px 45px rgba(0, 0, 0, .35);
+    }
+
+    .max-w {
+        max-width: 1100px;
+    }
+
+    /* ================= ANIMATION LOAD (KEEP) ================= */
+    .fade-up {
+        opacity: 0;
+        transform: translateY(28px);
+        animation: fadeUp 0.9s ease forwards;
+    }
+
+    .fade-delay-1 {
+        animation-delay: 0.15s;
+    }
+
+    .fade-delay-2 {
+        animation-delay: 0.30s;
+    }
+
+    .fade-delay-3 {
+        animation-delay: 0.45s;
+    }
+
+    .fade-delay-4 {
+        animation-delay: 0.60s;
+    }
+
+    @keyframes fadeUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* ================= SCROLL ANIMATION (KEEP) ================= */
+    .scroll-fade {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.85s ease;
+    }
+
+    .scroll-fade.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* ================= HERO ================= */
+    .hero {
+        position: relative;
+        padding: 3.2rem 0 2.2rem 0;
+        background:
+            radial-gradient(900px 380px at 15% 10%, rgba(56, 189, 248, .18), transparent 60%),
+            radial-gradient(700px 320px at 85% 20%, rgba(167, 139, 250, .16), transparent 60%),
+            radial-gradient(700px 320px at 45% 95%, rgba(34, 197, 94, .14), transparent 60%),
+            linear-gradient(180deg, var(--bg2), var(--bg1));
+        border-bottom: 1px solid var(--border);
+        overflow: hidden;
+    }
+
+    .hero:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(rgba(148, 163, 184, .07) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(148, 163, 184, .07) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(ellipse at 50% 0%, #000 55%, transparent 85%);
+        pointer-events: none;
+    }
+
+    .hero-title {
+        color: var(--text);
+        font-weight: 900;
+        letter-spacing: .2px;
+        line-height: 1.12;
+    }
+
+    .hero-sub {
+        color: var(--muted);
+    }
+
+    /* badges */
+    .badge-soft {
+        border: 1px solid var(--border);
+        color: var(--text);
+        background: rgba(15, 23, 42, .55);
+        padding: .45rem .8rem;
+        border-radius: 999px;
+        font-size: .85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        backdrop-filter: blur(10px);
+    }
+
+    /* buttons */
+    .btn-hero {
+        border-radius: 14px;
+        padding: .95rem 1.35rem;
+        box-shadow: 0 12px 25px rgba(0, 0, 0, .25);
+    }
+
+    .btn-outline-soft {
+        border: 1px solid var(--border);
+        color: var(--text);
+        background: rgba(15, 23, 42, .40);
+        border-radius: 14px;
+        padding: .95rem 1.15rem;
+    }
+
+    .btn-outline-soft:hover {
+        background: rgba(15, 23, 42, .60);
+        color: var(--text);
+    }
+
+    /* ================= SECTIONS ================= */
+    .section {
+        padding: 2.6rem 0;
+        background: transparent;
+    }
+
+    .section-title {
+        color: var(--text);
+        font-weight: 900;
+        letter-spacing: .15px;
+    }
+
+    .section-sub {
+        color: var(--muted);
+    }
+
+    /* ================= CARDS ================= */
+    .cardx {
+        background:
+            linear-gradient(180deg, rgba(15, 23, 42, .92), rgba(11, 18, 32, .88));
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        box-shadow: var(--shadow);
+        padding: 1.5rem 1.6rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cardx:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 22px;
+        padding: 1px;
+        background: linear-gradient(135deg,
+                rgba(56, 189, 248, .45),
+                rgba(167, 139, 250, .25),
+                rgba(34, 197, 94, .35));
+        -webkit-mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+        opacity: .55;
+    }
+
+    .cardx p {
+        color: var(--muted);
+    }
+
+    .cardx b {
+        color: #fff;
+    }
+
+    .cardx-mini {
+        padding: 1.35rem 1.35rem;
+        height: 100%;
+    }
+
+    /* icon chip */
+    .iconbox {
+        width: 46px;
+        height: 46px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        background: rgba(56, 189, 248, .12);
+        border: 1px solid rgba(56, 189, 248, .25);
+        color: var(--brand2);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, .25);
+    }
+
+    .icon-green {
+        background: rgba(34, 197, 94, .12);
+        border-color: rgba(34, 197, 94, .25);
+        color: var(--brand);
+    }
+
+    .icon-purple {
+        background: rgba(167, 139, 250, .12);
+        border-color: rgba(167, 139, 250, .25);
+        color: var(--accent);
+    }
+
+    .soft-divider {
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(148, 163, 184, .18), transparent);
+        margin: 1rem 0;
+    }
+
+    /* ================= STEP LIST ================= */
+    .steplist {
+        list-style: none;
+        padding-left: 0;
+        margin: 0;
+        display: grid;
+        gap: .8rem;
+    }
+
+    .step {
+        display: flex;
+        gap: .9rem;
+        align-items: flex-start;
+    }
+
+    .stepnum {
+        width: 34px;
+        height: 34px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        color: var(--text);
+        background: rgba(148, 163, 184, .10);
+        border: 1px solid var(--border);
+        flex: 0 0 auto;
+    }
+
+    /* ================= CTA ================= */
+    .cta {
+        padding: 2.6rem 0;
+        background:
+            radial-gradient(700px 280px at 20% 30%, rgba(56, 189, 248, .18), transparent 60%),
+            radial-gradient(650px 260px at 85% 40%, rgba(34, 197, 94, .16), transparent 60%),
+            linear-gradient(180deg, rgba(15, 23, 42, .65), rgba(11, 18, 32, .60));
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .cta h2 {
+        color: var(--text);
+        font-weight: 900;
+    }
+
+    .cta p {
+        color: var(--muted);
+    }
+
+    /* responsive */
+    @media (max-width: 576px) {
+        .hero {
+            padding: 2.6rem 0 1.6rem 0;
+        }
+
+        .cardx {
+            padding: 1.25rem;
+        }
+    }
+</style>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+    <div class="container max-w">
+        <div class="row align-items-center justify-content-center">
+            <div class="col-lg-10 text-center">
+
+                <div class="d-flex justify-content-center gap-2 flex-wrap mb-3 fade-up fade-delay-1">
+                    <span class="badge-soft"><i class="bi bi-book"></i> Riset Operasi</span>
+                    <span class="badge-soft"><i class="bi bi-sliders"></i> Program Linear</span>
+                    <span class="badge-soft"><i class="bi bi-lightning-charge"></i> Two Phase</span>
+                </div>
+
+                <h1 class="hero-title display-6 mb-3 fade-up fade-delay-2">
+                    Optimasi Produksi Kue Rumahan<br>
+                    dengan <span style="color: var(--brand2);">Two Phase Simplex</span>
+                </h1>
+
+                <p class="hero-sub lead mb-4 fade-up fade-delay-3">
+                    Masukkan <b>fungsi tujuan</b> dan <b>kendala produksi</b> untuk memperoleh solusi optimal,
+                    lengkap dengan <b>tabel iterasi</b> (Fase 1 & Fase 2).
+                </p>
+
+                <div class="d-flex justify-content-center gap-3 flex-wrap fade-up fade-delay-4">
+                    <a href="/two-phase" class="btn btn-primary btn-hero px-4">
+                        Mulai Perhitungan
+                        <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                    <a href="/about" class="btn btn-outline-soft px-4">
+                        Tentang Aplikasi
+                        <i class="bi bi-info-circle ms-2"></i>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= QUICK INFO (UX: ORIENT USER) ================= -->
+<section class="section">
+    <div class="container max-w">
+        <div class="row g-4 justify-content-center">
+
+            <div class="col-md-4">
+                <div class="cardx cardx-mini scroll-fade">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <div class="iconbox"><i class="bi bi-input-cursor-text"></i></div>
+                        <div>
+                            <div class="fw-bold" style="color: var(--text);">Input</div>
+                            <div class="small" style="color: rgba(168,179,197,.9);">Tujuan & Kendala</div>
+                        </div>
+                    </div>
+                    <p class="mb-0">
+                        Isi koefisien fungsi tujuan (min biaya/max laba) dan kendala (≤, ≥, =).
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="cardx cardx-mini scroll-fade">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <div class="iconbox icon-purple"><i class="bi bi-diagram-3"></i></div>
+                        <div>
+                            <div class="fw-bold" style="color: var(--text);">Proses</div>
+                            <div class="small" style="color: rgba(168,179,197,.9);">Two Phase</div>
+                        </div>
+                    </div>
+                    <p class="mb-0">
+                        Fase 1 mencari solusi feasible, Fase 2 mengoptimalkan fungsi tujuan asli.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="cardx cardx-mini scroll-fade">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <div class="iconbox icon-green"><i class="bi bi-graph-up-arrow"></i></div>
+                        <div>
+                            <div class="fw-bold" style="color: var(--text);">Output</div>
+                            <div class="small" style="color: rgba(168,179,197,.9);">Solusi Optimal</div>
+                        </div>
+                    </div>
+                    <p class="mb-0">
+                        Dapatkan nilai variabel keputusan, Z optimal, dan tabel iterasi pivot.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ================= STUDI KASUS (UX: RINGKAS + TERSTRUKTUR) ================= -->
+<section class="section">
+    <div class="container max-w">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+
+                <div class="text-center mb-4">
+                    <h2 class="section-title mb-2 scroll-fade">Latar Belakang Studi Kasus</h2>
+                    <p class="section-sub mb-0 scroll-fade">
+                        Gambaran masalah UMKM kue yang umum: bahan terbatas, kapasitas oven, dan aturan pemakaian bahan.
+                    </p>
+                </div>
+
+                <div class="cardx scroll-fade">
+                    <p class="mb-3">
+                        UMKM kue rumahan sering menghadapi kendala seperti <b>bahan baku terbatas</b>,
+                        <b>kapasitas oven</b> yang terbatas, dan adanya <b>syarat pemakaian bahan</b>
+                        (misalnya bahan tertentu harus habis dipakai).
+                    </p>
+
+                    <p class="mb-3">
+                        Masalah tersebut dapat dimodelkan sebagai <b>Program Linear</b> dengan variabel keputusan
+                        berupa <b>jumlah produksi</b> tiap varian kue, serta kendala sumber daya (tepung, selai,
+                        waktu oven, dll).
+                    </p>
+
+                    <div class="soft-divider"></div>
+
+                    <ul class="steplist">
+                        <li class="step">
+                            <div class="stepnum">1</div>
+                            <div style="color: var(--muted);">
+                                Bentuk model: fungsi tujuan + kendala (≤, ≥, =)
+                            </div>
+                        </li>
+                        <li class="step">
+                            <div class="stepnum">2</div>
+                            <div style="color: var(--muted);">
+                                Jalankan Fase 1 untuk mendapatkan basis feasible
+                            </div>
+                        </li>
+                        <li class="step">
+                            <div class="stepnum">3</div>
+                            <div style="color: var(--muted);">
+                                Lanjut Fase 2 untuk mendapatkan solusi optimal
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= KARAKTERISTIK MODEL ================= -->
+<section class="section">
+    <div class="container max-w">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+
+                <div class="text-center mb-4">
+                    <h2 class="section-title mb-2 scroll-fade">Karakteristik Model Optimasi Produksi</h2>
+                    <p class="section-sub mb-0 scroll-fade">
+                        Kenapa metode Two Phase diperlukan? Ini ringkasannya.
+                    </p>
+                </div>
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <div class="cardx cardx-mini scroll-fade">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <div class="iconbox"><i class="bi bi-basket"></i></div>
+                                <h5 class="mb-0 fw-bold" style="color: var(--text);">Kendala Bahan Baku</h5>
+                            </div>
+                            <p class="mb-0">
+                                Misalnya tepung premium harus digunakan tepat sejumlah tertentu (kendala =),
+                                atau bahan lain minimal/maksimal (kendala ≥ atau ≤).
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="cardx cardx-mini scroll-fade">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <div class="iconbox icon-green"><i class="bi bi-fire"></i></div>
+                                <h5 class="mb-0 fw-bold" style="color: var(--text);">Kapasitas Produksi</h5>
+                            </div>
+                            <p class="mb-0">
+                                Contohnya waktu oven maksimal per hari, sehingga total jam pemanggangan
+                                tidak boleh melebihi kapasitas (kendala ≤).
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="cardx cardx-mini scroll-fade">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <div class="iconbox icon-purple"><i class="bi bi-exclamation-triangle"></i></div>
+                                <h5 class="mb-0 fw-bold" style="color: var(--text);">Solusi Awal Tidak Feasible</h5>
+                            </div>
+                            <p class="mb-0">
+                                Campuran kendala (≥ dan =) membuat solusi awal tidak selalu layak,
+                                sehingga dibutuhkan Fase 1 untuk mencari basis feasible.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="cardx cardx-mini scroll-fade">
+                            <div class="d-flex align-items-center gap-3 mb-2">
+                                <div class="iconbox"><i class="bi bi-diagram-3"></i></div>
+                                <h5 class="mb-0 fw-bold" style="color: var(--text);">Two Phase Simplex</h5>
+                            </div>
+                            <p class="mb-0">
+                                Fase 1: minimalkan variabel artifisial untuk feasible.
+                                Fase 2: optimasi fungsi tujuan (min biaya / max laba).
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= CTA (STRONG, CLEAR) ================= -->
+<section class="cta text-center scroll-fade">
+    <div class="container max-w">
+        <h2 class="mb-2">Hitung Produksi Optimal Secara Otomatis</h2>
+        <p class="mb-4">
+            Masukkan data fungsi tujuan dan kendala produksi untuk mendapatkan solusi optimal
+            menggunakan metode Two Phase Simplex.
+        </p>
+        <a href="/two-phase" class="btn btn-primary btn-hero px-4">
+            Buka Two Phase
+            <i class="bi bi-calculator ms-2"></i>
+        </a>
+    </div>
+</section>
+
+<!-- ================= JS SCROLL (KEEP) ================= -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const elements = document.querySelectorAll(".scroll-fade");
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add("show");
+            });
+        }, { threshold: 0.15 });
+
+        elements.forEach(el => observer.observe(el));
+    });
+</script>
+
+<br><br><br>
+{% endblock %}

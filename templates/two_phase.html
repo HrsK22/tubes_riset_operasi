@@ -1,0 +1,313 @@
+{% extends "index.html" %}
+{% block content %}
+
+<style>
+  :root {
+    --bg1: #0b1220;
+    --card-bg: #101a33;
+    --border: rgba(148, 163, 184, .22);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --brand: #38bdf8;
+  }
+
+  /* Reset & Global */
+  body {
+    background-color: var(--bg1);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+  }
+
+  .page-wrap {
+    max-width: 1050px;
+    margin: auto;
+    padding: 2rem 1rem;
+  }
+
+  /* Card Modern Style */
+  .card-modern {
+    background: linear-gradient(145deg, #131e3a, #0e1629);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .4);
+    padding: 1.8rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-title {
+    font-weight: 800;
+    color: var(--text);
+    font-size: 1.1rem;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* Icon styling */
+  .card-title i {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(56, 189, 248, .15);
+    color: var(--brand);
+    font-size: 1.1rem;
+  }
+
+  /* === INPUT STYLING (KONSISTEN UNTUK SEMUA) === */
+  .form-label {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.4rem;
+  }
+
+  /* Style Input Utama - Gelap & Solid */
+  .form-control,
+  .form-select {
+    background-color: #060b14 !important; /* Latar sangat gelap */
+    border: 1px solid rgba(148, 163, 184, .25) !important;
+    color: #e2e8f0 !important;
+    border-radius: 10px !important;
+    padding: 0.7rem 1rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  /* Placeholder color fix */
+  .form-control::placeholder {
+    color: rgba(148, 163, 184, .5) !important;
+    font-weight: 400;
+  }
+
+  /* Focus state */
+  .form-control:focus,
+  .form-select:focus {
+    border-color: var(--brand) !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, .15) !important;
+    background-color: #08101f !important;
+  }
+
+  /* === TABEL INPUT (FIX) === */
+  /* Hilangkan border tabel standar agar terlihat seperti form layout */
+  .table-responsive {
+    border: none;
+    background: transparent;
+    padding: 0;
+  }
+
+  .table-clean {
+    margin-bottom: 0;
+  }
+
+  /* Header Tabel */
+  .table-clean th {
+    background: transparent !important;
+    color: var(--muted) !important;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    border-bottom: none !important;
+    padding-bottom: 10px;
+  }
+
+  /* Body Tabel */
+  .table-clean td {
+    background: transparent !important;
+    border: none !important;
+    padding: 6px 4px; /* Jarak antar input */
+    vertical-align: top;
+  }
+
+  /* Tombol */
+  .btn-soft-primary {
+    background: var(--brand);
+    color: #0b1220;
+    font-weight: 800;
+    border-radius: 12px;
+    padding: 0.8rem 2rem;
+    border: none;
+    transition: transform 0.2s;
+  }
+  .btn-soft-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(56, 189, 248, .25);
+  }
+
+  .btn-soft-outline {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text);
+    width: 100%;
+    padding: 0.7rem;
+    border-radius: 10px;
+  }
+  .btn-soft-outline:hover {
+    background: rgba(255,255,255,0.1);
+  }
+</style>
+
+<div class="page-wrap">
+  <div class="text-center mb-4">
+    <h1 class="page-title mb-2">Optimasi Produksi Kue — Two Phase Simplex</h1>
+    <p class="page-subtitle">
+      Isi nama produk (variabel keputusan), fungsi tujuan, dan kendala sumber daya. Sistem akan menyelesaikan model
+      menggunakan <b>Two Phase Simplex (LK Style)</b>.
+    </p>
+  </div>
+
+  <form method="post" action="/hitung" id="lpForm">
+
+    <div class="card-modern">
+      <div class="card-title"><i class="bi bi-sliders"></i> Pengaturan Model</div>
+
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="form-label">Tipe Masalah</label>
+          <select class="form-select" name="sense" id="sense">
+            <option value="max">Maksimisasi</option>
+            <option value="min">Minimisasi</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Jumlah Variabel (X)</label>
+          <input class="form-control" type="number" min="2" max="5" value="2" id="nVar">
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Jumlah Kendala</label>
+          <input class="form-control" type="number" min="1" max="6" value="3" id="nCon">
+        </div>
+
+        <div class="col-md-3 d-flex align-items-end">
+          <button type="button" class="btn-soft-outline w-100" onclick="buildForm()">
+            <i class="bi bi-magic me-2"></i> Generate Form
+          </button>
+        </div>
+      </div>
+
+      <div class="small-hint mt-3">
+        Tips: variabel = jenis produk (mis. Kue Tat Besar, Kue Tat Mini). Kendala = sumber daya (tepung, selai, oven,
+        dll).
+      </div>
+    </div>
+
+    <div class="card-modern">
+      <div class="card-title"><i class="bi bi-box-seam"></i> Variabel Keputusan & Fungsi Tujuan</div>
+      <div id="objWrap"></div>
+    </div>
+
+    <div class="card-modern">
+      <div class="card-title"><i class="bi bi-bounding-box"></i> Kendala (Constraints)</div>
+      <div id="conWrap"></div>
+    </div>
+
+    <div class="text-center mt-3">
+      <button type="submit" class="btn-soft-primary btn-submit shadow">
+        <i class="bi bi-calculator me-2"></i> Hitung Solusi Optimal
+      </button>
+    </div>
+    <br><br><br>
+  </form>
+</div>
+
+<script>
+  function buildForm() {
+    const n = parseInt(document.getElementById("nVar").value || "2");
+    const m = parseInt(document.getElementById("nCon").value || "3");
+
+    // === BAGIAN 1: FUNGSI TUJUAN ===
+    // Menggunakan table-borderless agar bersih
+    let objHtml = `
+    <div class="table-responsive">
+      <table class="table table-borderless table-clean align-middle w-100">
+        <thead>
+          <tr>
+            <th style="width: 60%; padding-left:0;">Nama Produk (Label)</th>
+            <th style="width: 40%; padding-right:0;">Koefisien (Harga/Keuntungan)</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    for (let j = 0; j < n; j++) {
+      objHtml += `
+      <tr>
+        <td style="padding-left:0;">
+            <input class="form-control" name="var_name[]" placeholder="Contoh: Produk ${j+1}" required>
+        </td>
+        <td style="padding-right:0;">
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-0 text-muted">X${j+1}</span>
+                <input class="form-control" type="number" step="any" name="c[]" placeholder="0" required>
+            </div>
+        </td>
+      </tr>
+      `;
+    }
+    objHtml += `</tbody></table></div>`;
+    document.getElementById("objWrap").innerHTML = objHtml;
+
+    // === BAGIAN 2: KENDALA ===
+    let conHtml = `
+    <div class="table-responsive">
+      <table class="table table-borderless table-clean align-middle w-100">
+        <thead>
+          <tr>
+            <th style="width: 30%; padding-left:0;">Nama Kendala</th>
+    `;
+    
+    // Header Variabel
+    for (let j = 0; j < n; j++) {
+      conHtml += `<th>X${j + 1}</th>`;
+    }
+    
+    conHtml += `
+            <th style="width: 100px;">Tanda</th>
+            <th style="width: 15%; padding-right:0;">RHS (Kapasitas)</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    for (let i = 0; i < m; i++) {
+      conHtml += `<tr>
+        <td style="padding-left:0;">
+            <input class="form-control" name="con_name[]" placeholder="Kendala ${i+1}" required>
+        </td>
+      `;
+      
+      // Input Koefisien Matriks A
+      for (let j = 0; j < n; j++) {
+        conHtml += `<td><input class="form-control text-center" type="number" step="any" name="A[${i}][${j}]" placeholder="0" required></td>`;
+      }
+      
+      // Select Tanda
+      conHtml += `
+        <td>
+          <select class="form-select text-center" name="sign[]" required>
+            <option value="<=">&le;</option>
+            <option value="=">=</option>
+            <option value=">=">&ge;</option>
+          </select>
+        </td>
+        <td style="padding-right:0;">
+            <input class="form-control" type="number" step="any" name="b[]" placeholder="0" required>
+        </td>
+      </tr>`;
+    }
+    conHtml += `</tbody></table></div>`;
+    document.getElementById("conWrap").innerHTML = conHtml;
+  }
+
+  // Generate otomatis saat load
+  document.addEventListener("DOMContentLoaded", buildForm);
+</script>
+
+{% endblock %}
